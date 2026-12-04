@@ -237,6 +237,7 @@ import {
 } from "./ComposerAttachmentStrip";
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
+import { ComposerScheduledSend } from "./ComposerScheduledSend";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
@@ -2585,7 +2586,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     );
   };
   const handleSubmitMessageStable = useStableCallback(handleSubmitMessage);
-  const submitCitationAndSend = () => {
+  // Sends the way a plain click on the send button does, following the active-turn default.
+  const submitWithDefaultDispatch = () => {
     return submitComposer(
       undefined,
       resolveComposerDispatchMode({
@@ -2596,7 +2598,31 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }),
     );
   };
-  const submitCitationAndSendStable = useStableCallback(submitCitationAndSend);
+  const submitCitationAndSendStable = useStableCallback(submitWithDefaultDispatch);
+  const fireScheduledSend = () => {
+    const blockedReason =
+      pendingPrimaryAction !== null
+        ? gt`A question is waiting for an answer.`
+        : isEditingQueuedMessage
+          ? gt`A queued message is being edited.`
+          : !canOperateThread
+            ? gt`This thread can't be used right now.`
+            : primaryActionEnvironmentUnavailable
+              ? gt`The environment is unavailable.`
+              : !(hasMessageToSend || voiceInputActive)
+                ? gt`There is nothing to send.`
+                : primaryActionSendDisabledReason;
+    if (blockedReason !== null) {
+      toastManager.add({
+        type: "error",
+        title: gt`Scheduled send didn't go out`,
+        description: blockedReason,
+      });
+      return;
+    }
+    submitWithDefaultDispatch();
+  };
+  const fireScheduledSendStable = useStableCallback(fireScheduledSend);
   // A question or another thread took the editor while a citation comment was
   // unsaved. Keep the comment in the prompt that comes back afterward.
   const saveCitationDraftToPrompt = (
@@ -4421,6 +4447,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       onStartRecording={() => void speechInput.setup.startRecording()}
                     />
                   </ComposerFooterPrimaryActions>
+                  {isComposerCollapsedMobile ? null : (
+                    <ComposerScheduledSend
+                      // A schedule belongs to one thread; switching threads forgets it.
+                      key={`scheduled-send:${environmentId}:${activeThreadId ?? "new"}`}
+                      hasSendableContent={hasMessageToSend || voiceInputActive}
+                      disabled={
+                        !canOperateThread || pendingPrimaryAction !== null || isEditingQueuedMessage
+                      }
+                      onFire={fireScheduledSendStable}
+                    />
+                  )}
                 </div>
               </div>
             )}
