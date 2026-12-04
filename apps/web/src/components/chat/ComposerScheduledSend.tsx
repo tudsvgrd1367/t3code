@@ -105,7 +105,7 @@ export function ComposerScheduledSend(props: {
                   disabled={disabled}
                   aria-label={triggerLabel}
                   className={cn(
-                    "flex h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full text-sm transition-colors duration-150 disabled:pointer-events-none disabled:opacity-64 sm:h-8 sm:min-w-8 [&_svg]:pointer-events-none [&_svg]:size-4",
+                    "flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full text-sm transition-colors duration-150 disabled:pointer-events-none disabled:opacity-64 sm:h-7 sm:min-w-7 [&_svg]:pointer-events-none [&_svg]:size-4",
                     scheduledClock === null
                       ? "text-muted-foreground hover:bg-accent hover:text-foreground data-popup-open:bg-accent"
                       : "bg-primary/12 px-2.5 font-medium text-primary hover:bg-primary/18",
@@ -120,7 +120,7 @@ export function ComposerScheduledSend(props: {
         </TooltipTrigger>
         <TooltipPopup side="top">{triggerLabel}</TooltipPopup>
       </Tooltip>
-      <PopoverPopup side="top" align="end" {...composerFloatingLayerProps}>
+      <PopoverPopup side="top" align="start" {...composerFloatingLayerProps}>
         {scheduledAt === null ? (
           <div className="flex w-56 flex-col gap-2">
             <div className="grid grid-cols-3 gap-1">

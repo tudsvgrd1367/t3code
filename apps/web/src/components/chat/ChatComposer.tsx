@@ -4341,9 +4341,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
-                ) : null}
+                <div className="me-2 flex shrink-0 items-center gap-1">
+                  {composerAttachButton && !dictationTakesFooter ? composerAttachButton : null}
+                  {isComposerCollapsedMobile ? null : (
+                    <ComposerScheduledSend
+                      // A schedule belongs to one thread; switching threads forgets it.
+                      key={`scheduled-send:${environmentId}:${activeThreadId ?? "new"}`}
+                      hasSendableContent={hasMessageToSend || voiceInputActive}
+                      disabled={
+                        !canOperateThread || pendingPrimaryAction !== null || isEditingQueuedMessage
+                      }
+                      onFire={fireScheduledSendStable}
+                    />
+                  )}
+                </div>
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
@@ -4447,17 +4458,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       onStartRecording={() => void speechInput.setup.startRecording()}
                     />
                   </ComposerFooterPrimaryActions>
-                  {isComposerCollapsedMobile ? null : (
-                    <ComposerScheduledSend
-                      // A schedule belongs to one thread; switching threads forgets it.
-                      key={`scheduled-send:${environmentId}:${activeThreadId ?? "new"}`}
-                      hasSendableContent={hasMessageToSend || voiceInputActive}
-                      disabled={
-                        !canOperateThread || pendingPrimaryAction !== null || isEditingQueuedMessage
-                      }
-                      onFire={fireScheduledSendStable}
-                    />
-                  )}
                 </div>
               </div>
             )}
